@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en-AU"><head><meta charset="utf-8">
+<title>Clothes shop budget</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self' 'unsafe-inline'; font-src 'self'; img-src 'self' data:; connect-src 'self'; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="description" content="Track stock, sales, costs and profit for a clothes shop. Records stay on your device.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffd83d">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Shop budget"><meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:500;font-display:swap;src:url(barlow-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Condensed";font-weight:700;font-display:swap;src:url(barlow-condensed-latin-700-normal.woff2) format("woff2")}
+:root{color-scheme:light dark;--sun:#ffd83d;--on:#1b1913;--foc:#1b1913;--bg:#fff;--ink:#1b1913;--mut:#625d4f;--soft:#f5f2e7;--line:#dcd6c4;--red:#c92a0f;--card:#fff}
+@media(prefers-color-scheme:dark){:root{--foc:#ffd83d;--bg:#17150f;--ink:#f6f1e2;--mut:#b9b19b;--soft:#25221a;--line:#3d382b;--red:#ff8468;--card:#211e16}}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(96px + env(safe-area-inset-bottom,0px));-webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+h1,h2,.num{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-weight:700;line-height:1.05;margin:0}
+h1{font-size:32px;overflow-wrap:anywhere}h2{font-size:27px}p{margin:0}.num{font-variant-numeric:tabular-nums}
+.w{max-width:760px;margin-inline:auto;padding-inline:max(16px,3vw)}.mut{color:var(--mut)}.red{color:var(--red)}
+button,input,select,textarea{font:inherit;color:inherit}button{cursor:pointer;min-height:44px;border:0;border-radius:6px;padding:8px 16px;font-weight:600;background:var(--soft)}
+.go{background:var(--ink);color:var(--bg)}.bad{color:var(--red)}
+input,select,textarea{width:100%;min-height:46px;font-size:16px;border:1.5px solid var(--line);border-radius:6px;padding:9px 11px;background:var(--bg)}
+:focus-visible{outline:3px solid var(--foc);outline-offset:2px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.wrap{flex-wrap:wrap}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--sun);color:var(--on);padding-block:calc(16px + env(safe-area-inset-top,0px)) 14px}header select{width:auto;max-width:58%;background:transparent;border-color:var(--on);color:var(--on);font-weight:600}header option{color:var(--ink);background:var(--bg)}
+#note{background:var(--ink);color:var(--bg);padding-block:10px}
+</style>
+<header><div class="w row"><h1 id="title">My shop</h1><select id="per" aria-label="Period"></select></div></header>
+<div id="note" role="status" hidden><p class="w" id="noteT"></p></div>
+
+<main>
+<section id="home">
+<style>
+.top{background:var(--sun);padding-bottom:30px}
+.tagw{position:relative;padding-top:34px}.tagw svg{position:absolute;top:-14px;left:50%;width:120px;height:80px;margin-left:-6px;z-index:2;pointer-events:none}
+.tag{background:var(--card);color:var(--ink);padding:58px 20px 20px;clip-path:polygon(17% 0,83% 0,100% 52px,100% 100%,0 100%,0 52px);position:relative}
+.tag::before{content:"";position:absolute;top:16px;left:50%;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--sun);border:4px solid #b98f00}
+.big{font-size:clamp(58px,19vw,104px);text-align:center;letter-spacing:-.01em}.big.long{font-size:clamp(42px,13vw,84px)}
+.c{text-align:center}.br{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:4px 10px;align-items:center;margin-top:18px;font-size:15px}
+.bar{height:14px;background:var(--soft);border-radius:2px;overflow:hidden}.bar i{display:block;height:100%;background:var(--ink)}.bar .y{background:var(--sun)}.bar .r{background:var(--red)}
+.blk{padding-block:30px;border-bottom:1px solid var(--line)}.blk:last-child{border:0}
+</style>
+<div class="top"><div class="w"><div class="tagw">
+<svg viewBox="0 0 120 80" fill="none" stroke="#1b1913" stroke-width="2.5" aria-hidden="true"><path d="M6 76C2 40 30 34 52 22S88 2 118 0M6 76C18 50 44 48 66 32S96 8 120 8"/></svg>
+<div class="tag"><p class="c" id="pl">Profit</p><p class="num big" id="pv">$0.00</p><p class="c mut" id="ps">Loading your records</p><div class="br" id="pb"></div></div>
+</div></div></div>
+<div class="w">
+<div class="blk" id="inst" hidden><h2>Install this first</h2><p style="margin:6px 0 0" id="instT"></p><ol id="instL" style="margin:12px 0 0;padding-left:22px"></ol><button class="go" id="instB" style="margin-top:14px" hidden>Install app</button></div>
+<div class="blk" id="nag" hidden><h2 id="nagH"></h2><p class="mut" style="margin:6px 0 14px">Your records are only on this device. Save a copy somewhere safe, such as iCloud Drive or Google Drive.</p><button class="go" data-bk>Back up now</button></div>
+<div class="blk" id="start" hidden>
+<style>.st{display:grid;gap:10px;margin-top:14px}.st button{text-align:left;padding:13px 16px;font-weight:500}.st b{display:block;font-weight:600}</style>
+<h2>Set up in three steps</h2><div class="st">
+<button data-go="setup"><b>Set a monthly budget</b>Choose how much you can spend on stock, postage and packaging</button>
+<button data-do="item"><b>Add your first item</b>What it cost and what you hope to sell it for</button>
+<button data-do="sale"><b>Log a sale</b>Fees come out automatically and the tag shows your profit</button></div></div>
+<div class="blk"><style>
+.bg{display:grid;gap:14px;margin-top:16px}.bg .bar{margin-top:5px}
+</style><div class="row"><h2 id="bh">Budget</h2><button data-go="setup">Edit</button></div><p class="mut" id="bn"></p><div class="bg" id="bl"></div></div>
+<div class="blk"><style>
+.trio{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:18px;margin-top:16px}.trio .num{font-size:36px}
+</style><h2>Where your money is now</h2><div class="trio">
+<div><p class="num" id="cash">$0</p><p class="mut">Cash in the business</p></div>
+<div><p class="num" id="tied">$0</p><p class="mut" id="tiedn">Tied up in stock</p></div>
+<div><p class="num" id="ask">$0</p><p class="mut">Stock at your asking prices, before fees</p></div></div></div>
+<div class="blk"><style>
+.mo{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;margin-top:16px;text-align:center;font-size:14px}.mo .cl{height:110px;display:flex;align-items:flex-end}.mo i{display:block;width:100%;background:var(--sun);border-radius:3px 3px 0 0;min-height:2px}.mo i.n{background:var(--red)}
+</style><h2>Profit over six months</h2><div class="mo" id="mo"></div></div>
+<div class="blk" id="best" hidden><h2>What earns the most</h2><p class="mut">Profit per category from everything sold in this period</p><div class="bg" id="bestl"></div></div>
+</div></section>
+
+<section id="stock" hidden><div class="w">
+<style>
+.tools{display:grid;gap:10px;padding-block:16px}.seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:8px}.seg button{background:none;padding-inline:4px}.seg [aria-pressed=true]{background:var(--sun);color:var(--on)}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:10px}
+.li{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line)}.li>.op{flex:1;background:none;text-align:left;padding:12px 0;display:flex;justify-content:space-between;gap:12px;font-weight:400;border-radius:0}
+.li b{font-weight:600;overflow-wrap:anywhere}.li small{display:block;font-size:14px;color:var(--mut)}.li .amt{text-align:right;flex:none}.li .amt b{font-family:"Barlow Condensed","Arial Narrow",sans-serif;font-size:21px;line-height:1.2}
+.li>.sold{background:var(--sun);color:var(--on);flex:none}.none{padding:34px 0;text-align:center;color:var(--mut)}
+</style>
+<div class="tools"><div class="row"><p id="sn" class="mut"></p><button class="go" data-do="item">Add item</button></div>
+<div class="seg" id="sf"><button data-f="stock" aria-pressed="true">In stock</button><button data-f="sold" aria-pressed="false">Sold</button><button data-f="gone" aria-pressed="false">Written off</button></div>
+<div class="two"><input id="q" type="search" placeholder="Search items" aria-label="Search items"><select id="so" aria-label="Sort"><option value="new">Newest first</option><option value="old">Oldest first</option><option value="val">Highest value</option><option value="pro">Most profit</option></select></div></div>
+<div id="sl"></div></div></section>
+
+<section id="costs" hidden><div class="w"><div class="tools"><div class="row"><p id="cn" class="mut"></p><button class="go" data-do="cost">Add cost</button></div>
+<p class="mut">Everything apart from stock: packaging, promotion, equipment and so on. Stock and the postage on each sale are counted for you.</p></div><div id="cl"></div></div></section>
+
+<section id="price" hidden><div class="w">
+<style>
+.f{display:grid;gap:14px}.f label,.lab{display:grid;gap:4px;font-weight:500}.f .h{font-size:14px;color:var(--mut);font-weight:400}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+.f .ck{display:flex;gap:12px;align-items:center;min-height:44px}.ck input{width:24px;min-height:24px;height:24px;flex:none;accent-color:#b98f00}
+.out{background:var(--sun);color:var(--on);border-radius:8px;padding:18px;margin-block:18px}.out .num{font-size:clamp(46px,14vw,64px)}.out dl,.pv dl{display:grid;grid-template-columns:1fr auto;gap:3px 12px;margin:10px 0 0}dd{margin:0;text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+</style>
+<div class="tools"><div class="seg" id="pm"><button data-m="goal" aria-pressed="true">Find my price</button><button data-m="test" aria-pressed="false">Test a price</button></div></div>
+<div class="out" aria-live="polite"><p id="oh">Sell it for at least</p><p class="num" id="ov">$0.00</p><p id="oo"></p><dl id="od"></dl></div>
+<div class="f" id="pf"></div><div style="padding-block:20px"><button class="go" id="padd" style="width:100%">Add to stock at this price</button></div>
+</div></section>
+
+<section id="setup" hidden><div class="w">
+<style>.pl{display:grid;grid-template-columns:minmax(0,1.7fr) repeat(3,minmax(0,1fr)) 44px;gap:6px;align-items:center}.pl input{padding-inline:7px}.pl button{padding:0}.pl span{font-size:13px;color:var(--mut)}</style>
+<form id="sform" class="f" style="padding-block:20px" novalidate></form>
+<div class="blk" style="border-top:1px solid var(--line)"><h2>Backup</h2><p class="mut" style="margin:6px 0 14px" id="bkT"></p><div class="pair"><button class="go" data-bk>Save backup</button><button id="rs">Restore backup</button></div><input type="file" id="rf" accept=".json,application/json" aria-label="Backup file" hidden></div>
+<div class="blk"><h2>Records for tax time</h2><p class="mut" style="margin:6px 0 14px">Every stock purchase, sale and cost in one spreadsheet file.</p>
+<div class="f"><label>Financial year<select id="xy"></select></label><div class="pair"><button class="go" id="xd">Save CSV file</button><button id="xc">Copy as text</button></div></div></div>
+<p class="mut" style="padding-bottom:20px;font-size:14px" id="ver"></p></div></section>
+</main>
+
+<style>
+nav{position:fixed;inset:auto 0 0;background:var(--card);border-top:1px solid var(--line);z-index:5;padding-bottom:env(safe-area-inset-bottom,0)}nav div{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:auto}
+nav button{background:none;border-radius:0;padding:8px 0 9px;font-size:14px;display:grid;justify-items:center;gap:2px;color:var(--mut)}nav [aria-current=page]{color:var(--ink);box-shadow:inset 0 4px var(--sun)}nav svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
+dialog{border:0;padding:0;width:100%;max-width:560px;max-height:92vh;max-height:92dvh;margin:auto auto 0;border-radius:14px 14px 0 0;background:var(--card);color:var(--ink);overflow:auto}dialog::backdrop{background:#0009}
+dialog form{padding:20px 18px calc(24px + env(safe-area-inset-bottom,0px))}dialog .f{margin-top:14px}.pv{background:var(--sun);color:var(--on);border-radius:8px;padding:12px 14px}.pv dl{margin:0}
+@media(min-width:640px){dialog{margin:auto;border-radius:12px}}
+#toast{position:fixed;left:16px;right:16px;bottom:calc(88px + env(safe-area-inset-bottom,0px));max-width:480px;margin:auto;background:var(--ink);color:var(--bg);border-radius:8px;padding:8px 8px 8px 16px;z-index:9;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:52px}#toast button{background:var(--sun);color:var(--on)}
+</style>
+<nav aria-label="Sections"><div>
+<button data-go="home"><svg viewBox="0 0 24 24"><path d="M7 8l5-5 5 5v13H7zM12 8v.1M10 14h4M10 17h4"/></svg>Overview</button>
+<button data-go="stock"><svg viewBox="0 0 24 24"><path d="M9 4l-6 3 2 5 2-1v10h10V11l2 1 2-5-6-3c-1 3-5 3-6 0z"/></svg>Stock</button>
+<button data-go="costs"><svg viewBox="0 0 24 24"><path d="M5 3h14v18l-3-2-2 2-2-2-2 2-2-2-3 2zM9 8h6M9 12h6"/></svg>Costs</button>
+<button data-go="price"><svg viewBox="0 0 24 24"><path d="M5 3h14v18H5zM8 6h8v4H8zM8 14h.1M12 14h.1M16 14h.1M8 18h.1M12 18h.1M16 18h.1"/></svg>Price</button>
+<button data-go="setup"><svg viewBox="0 0 24 24"><path d="M3 7h9M18 7h3M3 17h3M12 17h9"/><circle cx="15" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></svg>Setup</button></div></nav>
+<dialog id="dlg" aria-labelledby="dh"><form id="df" novalidate></form></dialog>
+<div id="toast" role="status" hidden><span id="tt"></span><button id="tb">Undo</button></div>
+
+<script src="app.js"></script></body></html>
